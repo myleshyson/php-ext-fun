@@ -1,0 +1,5 @@
+#!/bin/sh
+export CGO_ENABLED=1
+export CGO_CFLAGS="$(php-config --includes)"
+export CGO_LDFLAGS="-L$PHP_PATH/lib $(php-config --ldflags) $(php-config --libs)"
+exec "$@"

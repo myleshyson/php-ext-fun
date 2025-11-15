@@ -1,0 +1,15 @@
+services:
+  cext:
+    build:
+      context: ./c-version
+      dockerfile: Dockerfile
+    volumes:
+      - ./c-version/bench:/app/bench
+      - ./c-version/sdphp:/app/sdphp
+  goext:
+    build:
+      context: ./go-version
+      dockerfile: Dockerfile
+    volumes:
+      - ./go-version/sdphp:/app/sdphp
+      - ./go-version/index.php:/app/index.php

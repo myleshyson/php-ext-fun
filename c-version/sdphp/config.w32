@@ -1,0 +1,7 @@
+ARG_ENABLE('sdphp', 'sdphp support', 'no');
+
+if (PHP_SDPHP != 'no') {
+	AC_DEFINE('HAVE_SDPHP', 1, "Define to 1 if the PHP extension 'sdphp' is available.");
+
+	EXTENSION('sdphp', 'sdphp.c', null, '/DZEND_ENABLE_STATIC_TSRMLS_CACHE=1');
+}

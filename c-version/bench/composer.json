@@ -1,0 +1,19 @@
+{
+    "name": "sdphp/benchmark",
+    "description": "PHPBench benchmarks for sdphp extension",
+    "type": "project",
+    "require": {
+        "php": ">=8.0"
+    },
+    "require-dev": {
+        "phpbench/phpbench": "^1.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "Sdphp\\Benchmark\\": "src/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

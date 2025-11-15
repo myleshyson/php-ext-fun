@@ -1,0 +1,14 @@
+CompileFlags:
+  Add:
+    # Path to PHP headers - adjust based on your PHP installation
+    - -I/app/php-src/include/php
+    - -I/app/php-src/include/php/main
+    - -I/app/php-src/include/php/TSRM
+    - -I/app/php-src/include/php/Zend
+    - -I/app/php-src/include/php/ext
+    - -I/app/php-src/include/php/ext/date/lib
+    - -I/opt/homebrew/opt/php/include/php
+    - -I/opt/homebrew/opt/php/include/php/main
+    - -I/opt/homebrew/opt/php/include/php/TSRM
+    - -I/opt/homebrew/opt/php/include/php/Zend
+    - -I/opt/homebrew/opt/openblas/include
