@@ -4,7 +4,7 @@ FROM ubuntu:latest
 
 COPY --from=composer_builder /composer /usr/local/bin/composer
 
-# Install golang and PHP build dependencies
+# Install golang and PHP build dependencies.
 RUN set -eux; \
     apt update -y && apt install -y git curl build-essential autoconf re2c bison flex gdb libtool make pkgconf valgrind libxml2-dev libsqlite3-dev libopenblas-dev openssl libssl-dev zip unzip cmake
 
@@ -20,6 +20,7 @@ ENV GOPATH=/root/go
 ENV PATH=$PATH:$GOPATH/bin
 
 # Install xcaddy
+# @link https://github.com/caddyserver/xcaddy
 RUN set -eux; \
     apt install -y debian-keyring debian-archive-keyring apt-transport-https; \
     curl -1sLf 'https://dl.cloudsmith.io/public/caddy/xcaddy/gpg.key' | gpg --dearmor -o /usr/share/keyrings/caddy-xcaddy-archive-keyring.gpg; \
@@ -64,7 +65,7 @@ ENV PATH=$PATH:$PHP_PATH/bin:/usr/local/bin
 ENV LD_LIBRARY_PATH=$PHP_PATH/lib:/usr/local/lib:$LD_LIBRARY_PATH
 ENV GEN_STUB_SCRIPT=/app/php-src/build/gen_stub.php
 
-# Include watcher
+# Include watcher. this is necessary to build frankenphp unless you pass an option to not worry about it.
 RUN set -eux; \
     git clone https://github.com/e-dant/watcher.git; \
     cd watcher; \
@@ -73,14 +74,21 @@ RUN set -eux; \
     cmake --install out; \
     ldconfig
 
+# docker "hack" to allow dynamic env values
 COPY ./envwrapper /usr/local/bin/envwrapper
-COPY ./build-frank.sh /usr/local/bin/build-frank
 
+# helper to build franken php since its a lot to type out each time
+COPY ./build-frank.sh /usr/local/bin/build-frank
 RUN chmod +x /usr/local/bin/envwrapper /usr/local/bin/build-frank
+
+# helper to build our php extension. mainly because frankenPHP extension development is very experimental/buggy as of 1.9.1
+COPY ./build-ext.sh /usr/local/bin/build-ext
+RUN chmod +x /usr/local/bin/build-ext
+
+COPY sdphp /app/sdphp
 
 RUN envwrapper build-frank
 
-COPY ./build-ext.sh /usr/local/bin/build-ext
-RUN chmod +x /usr/local/bin/build-ext
+RUN envwrapper build-ext /app/sdphp
 
 ENTRYPOINT ["envwrapper"]

@@ -17,6 +17,113 @@
 	ZEND_PARSE_PARAMETERS_END()
 #endif
 
+/* Helper function to get the length of a UTF-8 character in bytes */
+static size_t utf8_char_len(const char *s) {
+    unsigned char c = (unsigned char)*s;
+
+    if (c < 0x80) return 1;      // 0xxxxxxx - ASCII
+    if (c < 0xC0) return 1;      // Invalid, treat as 1 byte
+    if (c < 0xE0) return 2;      // 110xxxxx - 2 bytes
+    if (c < 0xF0) return 3;      // 1110xxxx - 3 bytes
+    if (c < 0xF8) return 4;      // 11110xxx - 4 bytes
+    return 1;                     // Invalid, treat as 1 byte
+}
+
+/* Reverse a UTF-8 string character by character */
+static void utf8_reverse(char *str, size_t len) {
+    if (len <= 1) return;
+
+    // First, reverse the entire byte array
+    char *start = str;
+    char *end = str + len - 1;
+    while (start < end) {
+        char temp = *start;
+        *start = *end;
+        *end = temp;
+        start++;
+        end--;
+    }
+
+    // Now reverse each individual UTF-8 character to restore proper encoding
+    size_t i = 0;
+    while (i < len) {
+        size_t char_len = utf8_char_len(str + i);
+
+        if (char_len > 1) {
+            // Reverse the bytes within this multi-byte character
+            char *char_start = str + i;
+            char *char_end = str + i + char_len - 1;
+            while (char_start < char_end) {
+                char temp = *char_start;
+                *char_start = *char_end;
+                *char_end = temp;
+                char_start++;
+                char_end--;
+            }
+        }
+
+        i += char_len;
+    }
+}
+
+/* {{{ string repeat_this(string $str, int $count, bool $reverse) */
+PHP_FUNCTION(repeat_this)
+{
+	zend_string *str;
+	zend_long count;
+	zend_bool reverse;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_STR(str)
+		Z_PARAM_LONG(count)
+		Z_PARAM_BOOL(reverse)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (count <= 0) {
+		RETURN_EMPTY_STRING();
+	}
+
+	size_t str_len = ZSTR_LEN(str);
+	size_t result_len = str_len * count;
+
+	// Allocate memory for the repeated string
+	zend_string *result = zend_string_alloc(result_len, 0);
+	char *result_ptr = ZSTR_VAL(result);
+
+	// Repeat the string 'count' times
+	for (zend_long i = 0; i < count; i++) {
+		memcpy(result_ptr + (i * str_len), ZSTR_VAL(str), str_len);
+	}
+
+	result_ptr[result_len] = '\0';
+
+	// If reverse is true, reverse the entire string respecting UTF-8 boundaries
+	if (reverse) {
+		utf8_reverse(result_ptr, result_len);
+	}
+
+	RETURN_STR(result);
+}
+/* }}} */
+
+/* {{{ string test2( [ string $var ] ) */
+PHP_FUNCTION(test2)
+{
+	char *var = "World";
+	size_t var_len = sizeof("World") - 1;
+	zend_string *retval;
+
+	ZEND_PARSE_PARAMETERS_START(0, 1)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_STRING(var, var_len)
+	ZEND_PARSE_PARAMETERS_END();
+
+	retval = strpprintf(0, "Hello %s", var);
+
+	RETURN_STR(retval);
+}
+/* }}}*/
+
 int get_matrix_dimensions(zval *z, int* dim) {
     if (!z || Z_TYPE_P(z) != IS_ARRAY) {
         return 0;
@@ -144,6 +251,7 @@ void multiply_matrices(double **A, double **B, double **result, int m, int n, in
     free(C_flat);
 }
 
+
 /* {{{ array multiply_matrix( [array $m, array $n ]) */
 PHP_FUNCTION(multiply_matrix)
 {
@@ -199,24 +307,6 @@ PHP_FUNCTION(multiply_matrix)
 	free_matrix(C, m);
 }
 /* }}} */
-
-/* {{{ string test2( [ string $var ] ) */
-PHP_FUNCTION(test2)
-{
-	char *var = "World";
-	size_t var_len = sizeof("World") - 1;
-	zend_string *retval;
-
-	ZEND_PARSE_PARAMETERS_START(0, 1)
-		Z_PARAM_OPTIONAL
-		Z_PARAM_STRING(var, var_len)
-	ZEND_PARSE_PARAMETERS_END();
-
-	retval = strpprintf(0, "Hello %s", var);
-
-	RETURN_STR(retval);
-}
-/* }}}*/
 
 /* {{{ PHP_RINIT_FUNCTION */
 PHP_RINIT_FUNCTION(sdphp)

@@ -31,4 +31,12 @@ matrix_multiply(array $matrix1, array $matrix2): array
 
 **Returns:** array
 
+## Classes
+
+### DirectoryScanner
+
+**Properties:**
+
+- `Path`: string
+
 

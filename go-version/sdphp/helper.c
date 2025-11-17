@@ -30,3 +30,20 @@ HashTable* create_matrix_array(long rows, long cols, long* data) {
 
     return result;
 }
+
+// Helper function to create a string array
+HashTable* create_string_array(char** strings, long count) {
+    HashTable *result;
+    zval str_zval;
+
+    // Allocate the array
+    ALLOC_HASHTABLE(result);
+    zend_hash_init(result, count, NULL, ZVAL_PTR_DTOR, 0);
+
+    for (long i = 0; i < count; i++) {
+        ZVAL_STRING(&str_zval, strings[i]);
+        zend_hash_next_index_insert(result, &str_zval);
+    }
+
+    return result;
+}

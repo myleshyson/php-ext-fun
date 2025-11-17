@@ -1,6 +1,7 @@
 #!/usr/bin/env sh
 WITH_ARGS=""
 
+#
 while [ $# -gt 0 ]; do
     case "$1" in
         --with)
@@ -15,22 +16,14 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-# Print debug information
-echo "=== Build Configuration ==="
-echo "CGO_ENABLED=1"
-echo "XCADDY_GO_BUILD_FLAGS=-ldflags='-w -s' -tags=nobadger,nomysql,nopgx"
-echo "CGO_CFLAGS=$(php-config --includes)"
-echo "CGO_LDFLAGS=-L$PHP_PATH/lib $(php-config --ldflags) $(php-config --libs)"
-echo ""
-echo "=== Final xcaddy command ==="
-echo "xcaddy build \\"
-echo "  --output frankenphp \\"
-echo "  --with github.com/dunglas/frankenphp/caddy \\"
-echo "  --with github.com/dunglas/mercure/caddy \\"
-echo "  --with github.com/dunglas/vulcain/caddy \\"
-echo "  $WITH_ARGS"
-echo "==========================="
-echo ""
+# some notes:
+#
+# Saying we want to compile with cgo enabled. frankenphp is a cgo package so we need to build it with this option.
+# CGO_ENABLED=1
+#
+# -ldflags='-w -s': omits some debug information in the final binary.
+# -tags=nobadger,nomysql,nopgx: go specific flags to exclude database driver code from the binary.
+# XCADDY_GO_BUILD_FLAGS="-ldflags='-w -s' -tags=nobadger,nomysql,nopgx" \
 
 CGO_ENABLED=1 \
 XCADDY_GO_BUILD_FLAGS="-ldflags='-w -s' -tags=nobadger,nomysql,nopgx" \

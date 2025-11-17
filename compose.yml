@@ -12,4 +12,4 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ./go-version/sdphp:/app/sdphp
-      - ./go-version/index.php:/app/index.php
+      - ./go-version/php-tests:/app/php-tests

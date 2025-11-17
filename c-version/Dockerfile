@@ -41,5 +41,9 @@ opcache.protect_memory=1
 extension=sdphp.so
 EOF
 
-
 ENV PATH $PATH:$PHP_PATH/bin
+
+COPY sdphp /app/sdphp
+
+# install our extension
+RUN cd sdphp && ./configure && make && make install
